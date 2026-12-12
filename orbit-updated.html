@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit — Student Planner</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--bg:#10131b;--panel:#191e29;--panel2:#202635;--line:#303849;--text:#edf0f7;--muted:#929bad;--purple:#b5a0ff;--teal:#72ddce;--green:#85dda3;--yellow:#f0cb78}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 75% -10%,#392d6040,transparent 38%),var(--bg);color:var(--text);font:14px 'DM Sans',sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+.app{display:grid;grid-template-columns:235px 1fr;min-height:100vh}
+.side{height:100vh;position:sticky;top:0;background:#131722;border-right:1px solid var(--line);padding:24px 15px;display:flex;flex-direction:column;gap:25px}
+.brand{font:700 23px 'Space Grotesk';padding:0 10px}
+.brand span{color:var(--purple)}
+.brand small{display:block;font:10px 'DM Mono';letter-spacing:1.5px;color:var(--muted);margin-top:3px}
+.navlabel{font:10px 'DM Mono';letter-spacing:1.5px;color:#737e91;padding:0 11px;margin-bottom:8px}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:transparent;text-align:left;padding:11px;border-radius:9px;color:#aeb7c8;font-size:13px}
+.nav button:hover,.nav button.active{background:#b5a0ff19;color:#e0d7ff}
+.nav button span{display:inline-block;width:25px;color:var(--purple)}
+.sidebottom{margin-top:auto}
+.xp{border:1px solid #403958;background:#b5a0ff0c;padding:13px;border-radius:12px}
+.xp small{color:#c9baff;font:10px 'DM Mono'}
+.xp strong{display:block;font:700 23px 'Space Grotesk';margin:5px 0}
+.bar{height:5px;background:#333044;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--teal));width:0}
+.sidebottom p{font-size:10px;color:var(--muted);line-height:1.5}
+main{padding:30px clamp(18px,4vw,55px);max-width:1500px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.crumb{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:8px}
+.btn,.primary{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:9px 12px;font-size:12px}
+.btn:hover{border-color:#7770a0}
+.primary{background:linear-gradient(120deg,#c2b0ff,#9583eb);border:0;color:#171522;font-weight:700;padding:11px 15px}
+.titleRow{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:23px}
+.eyebrow{font:10px 'DM Mono';letter-spacing:1.7px;color:var(--purple);margin-bottom:9px}
+.titleRow h1{font:700 clamp(27px,4vw,39px) 'Space Grotesk';letter-spacing:-1px;margin:0}
+.subtitle{font-size:12px;color:var(--muted);margin-top:7px}
+.view{display:none}
+.view.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat small{font:10px 'DM Mono';color:var(--muted);text-transform:uppercase}
+.stat strong{display:block;font:700 24px 'Space Grotesk';margin-top:6px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0}
+.filters{display:flex;gap:5px;flex-wrap:wrap}
+.filter{border:1px solid transparent;background:transparent;color:var(--muted);padding:7px 10px;border-radius:8px;font-size:11px}
+.filter.active{background:#ffffff0b;border-color:var(--line);color:var(--text)}
+.search{width:200px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--text);outline:0;font-size:11px}
+.tasklist{display:grid;gap:8px}
+.todayPanel{background:linear-gradient(145deg,#24243a,#191e29 65%);border:1px solid #494267;border-radius:16px;padding:20px}
+.todayPanel.focusMode{position:fixed;inset:12px;z-index:30;overflow:auto;background:#10131b;padding:clamp(18px,4vw,48px);border:1px solid #625687;box-shadow:0 0 0 9999px #05070bdc}
+.todayPanel.focusMode .task{padding:19px;font-size:15px}
+.todayPanel.focusMode .taskname{font-size:16px}
+.todayHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.todayHead h2{font:600 20px 'Space Grotesk';margin:0}
+.todaySummary{color:var(--muted);font-size:11px;margin-top:5px}
+.todayTasks{display:grid;gap:9px}
+.calTask{display:flex;align-items:center;gap:4px;min-width:0}
+.calCheck{width:16px;height:16px;flex:none;border:1px solid #8b83a7;border-radius:50%;background:transparent;color:#14201b;padding:0;display:grid;place-items:center;font-size:10px;line-height:1}
+.calCheck.done{background:var(--green);border-color:var(--green)}
+.calTaskName{border:0;background:transparent;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:9px;line-height:1.25;border-radius:4px;padding:4px 5px;background:#b5a0ff20;color:#d6caff}
+.calTaskName.done{text-decoration:line-through;opacity:.55}
+.daytasks{display:grid;gap:3px;margin-top:6px}
+.task{display:flex;align-items:flex-start;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px;transition:.18s}
+.task:hover{border-color:#61577e;transform:translateY(-1px)}
+.check{width:19px;height:19px;flex:none;border:1.5px solid #778196;border-radius:50%;background:transparent;margin-top:1px;display:grid;place-items:center;color:#14201b}
+.check:hover{border-color:var(--green);background:#85dda322}
+.check.done{background:var(--green);border-color:var(--green)}
+.taskbody{min-width:0;flex:1;cursor:pointer}
+.taskname{font-size:13px;font-weight:600}
+.task.done .taskname{text-decoration:line-through;color:#8993a4}
+.taskmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;color:var(--muted);font-size:10px}
+.pill{border-radius:5px;background:#b5a0ff18;color:#cdbfff;padding:3px 6px;font:9px 'DM Mono'}
+.pill.teal{background:#72ddce18;color:var(--teal)}
+.pill.yellow{background:#f0cb7818;color:var(--yellow)}
+.taskmore{background:transparent;border:0;color:var(--muted);font-size:17px}
+.empty{border:1px dashed #3a4354;padding:30px;text-align:center;border-radius:12px;color:var(--muted);font-size:12px}
+.calendarWrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.calhead h2{font:600 19px 'Space Grotesk';margin:0}
+.calnav{display:flex;gap:7px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekday{text-align:center;color:var(--muted);font:10px 'DM Mono';padding:7px 0}
+.day{min-height:105px;background:#141923;border:1px solid #2c3443;border-radius:8px;padding:7px;min-width:0;cursor:pointer}
+.day:hover{border-color:#8877bd}
+.day.out{opacity:.35}
+.day.today{border-color:var(--purple);background:#b5a0ff0c}
+.daynum{font:11px 'DM Mono';color:#c6ccda}
+.daytasks{display:grid;gap:3px;margin-top:6px}
+.daytask{font-size:9px;line-height:1.25;border-radius:4px;padding:4px 5px;background:#b5a0ff20;color:#d6caff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.daytask.done{opacity:.5;text-decoration:line-through}
+.calendarHint{color:var(--muted);font-size:10px;margin-top:12px}
+.courseGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.courseCard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:.2s}
+.courseCard:hover{transform:translateY(-2px);border-color:#75679f}
+.courseCard h3{font:600 16px 'Space Grotesk';margin:0 0 7px}
+.courseCard p{font-size:10px;color:var(--muted);margin:0}
+.courseAvg{font:700 29px 'Space Grotesk';margin-top:17px}
+.gradeSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:15px}
+.gradeBox{background:#141923;border:1px solid var(--line);border-radius:10px;padding:13px}
+.gradeBox small{color:var(--muted);font:10px 'DM Mono'}
+.gradeBox strong{display:block;font:700 22px 'Space Grotesk';margin-top:6px}
+.modalbg{position:fixed;inset:0;background:#070910d9;backdrop-filter:blur(6px);display:none;place-items:center;padding:15px;z-index:20}
+.modalbg.show{display:grid}
+.modal{width:min(490px,100%);max-height:92vh;overflow:auto;background:#1b2230;border:1px solid #424d61;border-radius:15px;padding:21px;box-shadow:0 20px 80px #0009}
+.modal h2{font:600 20px 'Space Grotesk';margin:0 0 17px}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font:10px 'DM Mono';letter-spacing:.8px;color:var(--muted);text-transform:uppercase}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#111722;color:var(--text);border-radius:8px;padding:10px;font-size:12px;outline:0}
+.field textarea{min-height:65px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.gradeEntry{border:1px solid #665c3d;background:#f0cb780c;border-radius:9px;padding:12px;margin-top:12px}
+.gradeEntry label{font:10px 'DM Mono';color:var(--yellow)}
+.gradeEntry p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.hidden{display:none!important}
+.timerCard{max-width:560px;margin:10px auto;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:25px;text-align:center}
+.timerCard h2{font:600 17px 'Space Grotesk'}
+.timerCard p{font-size:11px;color:var(--muted)}
+.timerOrb{width:210px;height:210px;border-radius:50%;padding:8px;margin:25px auto;background:conic-gradient(var(--purple) var(--progress,0%),#343344 0);box-shadow:0 0 28px #b5a0ff24}
+.timerInner{height:100%;border-radius:50%;display:grid;place-items:center;background:#141923;font:600 40px 'DM Mono'}
+.timerOrb.active{animation:pulse 2s infinite}
+.timerControls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.presetrow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:17px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;transition:.2s;background:#303849;border:1px solid #59647a;padding:10px 15px;border-radius:9px;font-size:11px;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes pulse{50%{box-shadow:0 0 42px #b5a0ff70;transform:scale(1.015)}}
+@media(max-width:800px){.app{grid-template-columns:190px 1fr}.day{min-height:85px}.daytask{font-size:8px}}
+@media(max-width:620px){.app{display:block}.side{height:auto;position:static;padding:12px;border-right:0;border-bottom:1px solid var(--line);gap:10px}.brand small,.navlabel,.sidebottom{display:none}.nav{display:flex;justify-content:space-around}.nav button{font-size:10px;padding:8px}.nav button span{width:auto;margin-right:4px}main{padding:20px 12px}.titleRow{align-items:flex-start}.stats{gap:6px}.stat{padding:10px}.stat strong{font-size:20px}.toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}.calendarWrap{padding:8px}.calgrid{gap:2px}.day{min-height:68px;padding:4px}.daytask{font-size:7px;padding:3px}.weekday{font-size:8px}.gradeSections{grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="brand">orbit<span>.</span><small>student planner</small></div>
+ <div><div class="navlabel">YOUR WORKSPACE</div><nav class="nav">
+  <button data-view="today"><span>◉</span>Today</button>
+   <button class="active" data-view="dump"><span>▤</span>Task Dump</button>
+  <button data-view="calendar"><span>▦</span>Calendar</button>
+  <button data-view="courses"><span>▣</span>Courses & Grades</button>
+  <button data-view="timer"><span>◷</span>Focus Timer</button>
+ </nav></div>
+ <div class="sidebottom"><div class="xp"><small>✦ ORBIT EXPERIENCE</small><strong><b id="xp">0</b> XP</strong><div class="bar"><i id="xpbar"></i></div></div><p>Tasks without dates belong in your dump. Give them a date whenever you're ready.</p></div>
+</aside>
+<main>
+ <header class="top"><div class="crumb">Workspace / <b id="crumb">Task Dump</b></div><div class="actions"><button class="btn" id="export">↓ Backup</button><button class="btn" id="import">↑ Restore</button><input hidden type="file" id="file" accept="application/json"></div></header>
+
+ <section class="view active" id="dumpView">
+  <div class="titleRow"><div><div class="eyebrow">CAPTURE FIRST. ORGANIZE LATER.</div><h1>Task Dump</h1><div class="subtitle">A home for everything you need to do, even if you don't know when yet.</div></div><button class="primary" id="addTask">＋ Add task</button></div>
+  <div class="stats"><div class="stat"><small>Open tasks</small><strong id="openCount">0</strong></div><div class="stat"><small>Scheduled</small><strong id="scheduledCount">0</strong></div><div class="stat"><small>Completed</small><strong id="completedCount">0</strong></div></div>
+  <div class="toolbar"><div class="filters"><button class="filter active" data-taskfilter="all">All</button><button class="filter" data-taskfilter="open">Open</button><button class="filter" data-taskfilter="done">Completed</button><button class="filter" data-taskfilter="undated">No due date</button></div><input class="search" id="taskSearch" placeholder="Search tasks..."></div>
+  <div id="dumpList" class="tasklist"></div>
+ </section>
+
+ <section class="view" id="calendarView">
+  <div class="titleRow"><div><div class="eyebrow">SEE WHAT'S COMING</div><h1>Calendar</h1><div class="subtitle">Tasks with due dates appear here. Undated tasks stay in your Task Dump.</div></div><button class="primary" id="calendarAdd">＋ Schedule task</button></div>
+  <div class="calendarWrap"><div class="calhead"><h2 id="monthLabel"></h2><div class="calnav"><button class="btn" id="prevMonth">←</button><button class="btn" id="todayMonth">Today</button><button class="btn" id="nextMonth">→</button></div></div><div class="calgrid" id="calendarGrid"></div><div class="calendarHint">Select a day to add a task due on that date. Select a task to edit it.</div></div>
+ </section>
+
+ <section class="view" id="coursesView">
+  <div class="titleRow"><div><div class="eyebrow">YOUR CLASSES, YOUR PROGRESS</div><h1>Courses & Grades</h1><div class="subtitle">Track homework, quizzes, tests, and labs separately for each course.</div></div><button class="primary" id="addCourse">＋ Add course</button></div>
+  <div id="courseList" class="courseGrid"></div><div id="courseDetail" class="hidden"></div>
+ </section>
+
+ <section class="view" id="timerView">
+  <div class="titleRow"><div><div class="eyebrow">FOCUS WITHOUT DISTRACTIONS</div><h1>Focus Timer</h1><div class="subtitle">A little focused time is still progress.</div></div></div>
+  <div class="timerCard"><h2>Focus session</h2><p>Set your time, then get to work.</p><div class="timerOrb" id="orb"><div class="timerInner" id="clock">25:00</div></div>
+   <div class="row2" style="max-width:230px;margin:0 auto 15px"><div class="field"><label>Minutes</label><input id="minutes" type="number" min="0" max="999" value="25"></div><div class="field"><label>Seconds</label><input id="seconds" type="number" min="0" max="59" value="0"></div></div>
+   <div class="timerControls"><button class="primary" id="timerToggle">Start focus</button><button class="btn" id="timerReset">Reset</button><button class="btn" id="soundToggle">Sound: On</button></div>
+   <div class="presetrow"><button class="btn preset" data-min="5">5 min</button><button class="btn preset" data-min="15">15 min</button><button class="btn preset" data-min="25">25 min</button><button class="btn preset" data-min="45">45 min</button></div>
+   <p id="timerMessage">The timer will play a sound when it finishes.</p>
+  </div>
+ </section>
+</main>
+</div>
+
+<div class="modalbg" id="modalbg"><div class="modal"><h2 id="modalTitle">New task</h2><form id="taskForm">
+ <div class="field"><label>Task name</label><input id="name" required maxlength="120" placeholder="e.g. Finish calculus homework"></div>
+ <div class="field"><label>Details (optional)</label><textarea id="description" placeholder="Notes or instructions"></textarea></div>
+ <div class="row2"><div class="field"><label>Course / category</label><select id="courseSelect"><option value="">No course</option></select></div><div class="field"><label>Assessment type</label><select id="type"><option value="">General task</option><option>Homework</option><option>Quiz</option><option>Test</option><option>Lab</option></select></div></div>
+ <div class="row2"><div class="field"><label>Due date (optional)</label><input id="due" type="date"></div><div class="field"><label>Status</label><select id="status"><option value="open">To do</option><option value="done">Completed</option></select></div></div>
+ <div id="gradePanel" class="gradeEntry hidden"><label>GRADE REQUIRED TO COMPLETE THIS ASSESSMENT</label><p>Enter the grade you received, or mark it pending if it has not been released yet.</p><div class="row2"><div class="field"><label>Points earned</label><input id="earned" type="number" min="0" step="any" placeholder="e.g. 18"></div><div class="field"><label>Points possible</label><input id="possible" type="number" min="0.01" step="any" placeholder="e.g. 20"></div></div><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0"><input id="pending" type="checkbox"> Grade has not been released yet</label></div>
+ <div class="modalfoot"><button type="button" class="btn" id="cancel">Cancel</button><button type="submit" class="primary">Save task</button></div>
+ </form></div></div>
+
+<div class="modalbg" id="courseModal"><div class="modal"><h2>Add a course</h2><form id="courseForm"><div class="field"><label>Course name</label><input id="courseName" required placeholder="e.g. MATH 152"></div><div class="field"><label>Course color</label><select id="courseColor"><option value="#b5a0ff">Lavender</option><option value="#72ddce">Teal</option><option value="#f0cb78">Gold</option><option value="#ff8e9c">Coral</option><option value="#85dda3">Green</option></select></div><div class="modalfoot"><button type="button" class="btn" id="courseCancel">Cancel</button><button class="primary">Create course</button></div></form></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='orbit-student-planner-v2';
+const defaults={tasks:[],courses:[],xp:0};
+let data=load(),editing=null,taskFilter='all',search='',month=new Date(),detailCourse=null;
+const $=id=>document.getElementById(id);
+function load(){try{let d={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};let now=Date.now();d.tasks=(d.tasks||[]).filter(t=>{if(t.status==='done'){if(!t.completedAt)t.completedAt=now;return now-Number(t.completedAt)<14*24*60*60*1000}return true});localStorage.setItem(KEY,JSON.stringify(d));return d}catch(e){return {...defaults}}}
+function cleanupExpired(){let cutoff=Date.now()-14*24*60*60*1000,before=data.tasks.length;data.tasks=data.tasks.filter(t=>t.status!=='done'||!t.completedAt||Number(t.completedAt)>cutoff);if(data.tasks.length!==before)save()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function uid(){return crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())}
+function esc(x=''){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function course(id){return data.courses.find(c=>c.id===id)}
+function pct(t){return t.grade&&t.grade.possible>0?100*t.grade.earned/t.grade.possible:null}
+function average(tasks){let earned=0,possible=0;tasks.forEach(t=>{if(t.grade&&Number(t.grade.possible)>0){earned+=Number(t.grade.earned);possible+=Number(t.grade.possible)}});return possible?100*earned/possible:null}
+function fmtAvg(v){return v===null?'—':v.toFixed(1)+'%'}
+function renderXP(){let n=Number(data.xp)||0;$('xp').textContent=n;$('xpbar').style.width=(n%100)+'%'}
+function setView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v+'View').classList.add('active');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));$('crumb').textContent=({today:'Today',dump:'Task Dump',calendar:'Calendar',courses:'Courses & Grades',timer:'Focus Timer'})[v];if(v==='today')renderToday();if(v==='calendar')renderCalendar();if(v==='courses')renderCourses()}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+function courseOptions(selected=''){$('courseSelect').innerHTML='<option value="">No course</option>'+data.courses.map(c=>`<option value="${c.id}" ${selected===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+function openTask(t=null,defaultDue='',defaultCourse=''){
+ editing=t?.id||null;$('modalTitle').textContent=t?'Edit task':'New task';$('name').value=t?.name||'';$('description').value=t?.description||'';courseOptions(t?.courseId||defaultCourse);$('type').value=t?.type||'';$('due').value=t?.due||defaultDue;$('status').value=t?.status||'open';$('earned').value=t?.grade?.earned??'';$('possible').value=t?.grade?.possible??'';$('pending').checked=!!t?.pending;gradePanel();$('modalbg').classList.add('show')
+}
+function gradePanel(){$('gradePanel').classList.toggle('hidden',!$('type').value);let p=$('pending').checked;$('earned').disabled=p;$('possible').disabled=p}
+$('type').onchange=gradePanel;$('pending').onchange=gradePanel;
+$('addTask').onclick=()=>openTask();$('calendarAdd').onclick=()=>openTask(null,isoDate(new Date()));
+$('cancel').onclick=()=>$('modalbg').classList.remove('show');
+$('modalbg').onclick=e=>{if(e.target===$('modalbg'))$('modalbg').classList.remove('show')};
+
+$('taskForm').onsubmit=e=>{
+ e.preventDefault();
+ let type=$('type').value,status=$('status').value,pending=$('pending').checked,earned=$('earned').value,possible=$('possible').value;
+ if(status==='done'&&type&&!pending&&(!earned||!possible||Number(possible)<=0)){toast('Enter the grade or mark it pending.');return}
+ if(status==='done'&&type&&!pending&&(Number(earned)<0||Number(earned)>Number(possible))){toast('Check the grade values.');return}
+ let old=editing?data.tasks.find(t=>t.id===editing):null,wasDone=old?.status==='done';
+ let obj={id:old?.id||uid(),name:$('name').value.trim(),description:$('description').value.trim(),courseId:$('courseSelect').value,type,due:$('due').value,status,grade:(type&&status==='done'&&!pending)?{earned:Number(earned),possible:Number(possible)}:null,pending:type&&status==='done'?pending:false,created:old?.created||Date.now(),completedAt:status==='done'?(old?.status==='done'?(old.completedAt||Date.now()):Date.now()):null};
+ if(!obj.name)return;
+ if(old)Object.assign(old,obj);else data.tasks.unshift(obj);
+ if(status==='done'&&!wasDone){data.xp=(Number(data.xp)||0)+20;renderXP();toast('+20 XP · Task completed')}else toast(old?'Task updated':'Task added');
+ save();cleanupExpired();$('modalbg').classList.remove('show');renderDump();renderToday();renderCourses();renderCalendar();
+};
+function completeTask(t){
+ if(t.status==='done'){t.status='open';t.completedAt=null;t.grade=null;t.pending=false;save();renderAll();return}
+ if(t.type){
+  editing=t.id;$('modalTitle').textContent='Complete assessment';$('name').value=t.name;$('description').value=t.description||'';courseOptions(t.courseId||'');$('type').value=t.type;$('due').value=t.due||'';$('status').value='done';$('earned').value=t.grade?.earned??'';$('possible').value=t.grade?.possible??'';$('pending').checked=!!t.pending;gradePanel();$('modalbg').classList.add('show');return
+ }
+ t.status='done';t.completedAt=Date.now();data.xp=(Number(data.xp)||0)+20;save();renderXP();renderAll();toast('Task completed · +20 XP')
+}
+function taskHTML(t){
+ let c=course(t.courseId);
+ return `<div class="task ${t.status==='done'?'done':''}"><button class="check ${t.status==='done'?'done':''}" data-check="${t.id}" aria-label="Complete task">${t.status==='done'?'✓':''}</button><div class="taskbody" data-edit="${t.id}"><div class="taskname">${esc(t.name)}</div><div class="taskmeta">${c?`<span class="pill">${esc(c.name)}</span>`:''}${t.type?`<span class="pill teal">${esc(t.type)}</span>`:''}${t.due?`<span>Due ${prettyDate(t.due)}</span>`:'<span>No due date</span>'}${t.pending?'<span class="pill yellow">Grade pending</span>':t.grade?`<span class="pill yellow">${t.grade.earned}/${t.grade.possible} · ${pct(t).toFixed(1)}%</span>`:''}</div></div><button class="taskmore" data-menu="${t.id}">···</button></div>`
+}
+function wireTasks(){
+ document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>completeTask(data.tasks.find(t=>t.id===b.dataset.check)));
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openTask(data.tasks.find(t=>t.id===b.dataset.edit)));
+ document.querySelectorAll('[data-menu]').forEach(b=>b.onclick=()=>{
+  let t=data.tasks.find(x=>x.id===b.dataset.menu),a=prompt('Type "edit" or "delete".');
+  if(a==='edit')openTask(t);
+  if(a==='delete'&&confirm('Delete this task?')){data.tasks=data.tasks.filter(x=>x.id!==t.id);save();renderAll()}
+ })
+}
+function renderDump(){
+ let tasks=data.tasks.filter(t=>(taskFilter==='all'||(taskFilter==='open'&&t.status!=='done')||(taskFilter==='done'&&t.status==='done')||(taskFilter==='undated'&&!t.due))&&(`${t.name} ${t.description} ${course(t.courseId)?.name||''}`.toLowerCase().includes(search))).sort((a,b)=>(a.status==='done')-(b.status==='done')||(Number(a.created)||0)-(Number(b.created)||0));
+ $('dumpList').innerHTML=tasks.length?tasks.map(taskHTML).join(''):'<div class="empty">Nothing here right now. Add a task, or enjoy the empty space.</div>';
+ $('openCount').textContent=data.tasks.filter(t=>t.status!=='done').length;
+ $('scheduledCount').textContent=data.tasks.filter(t=>t.due&&t.status!=='done').length;
+ $('completedCount').textContent=data.tasks.filter(t=>t.status==='done').length;
+ wireTasks()
+}
+document.querySelectorAll('[data-taskfilter]').forEach(b=>b.onclick=()=>{taskFilter=b.dataset.taskfilter;document.querySelectorAll('[data-taskfilter]').forEach(x=>x.classList.toggle('active',x===b));renderDump()});
+$('taskSearch').oninput=e=>{search=e.target.value.toLowerCase();renderDump()};
+function renderToday(){
+ let today=isoDate(new Date());$('todayDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ let tasks=data.tasks.filter(t=>t.status!=='done'&&t.due&&t.due<=today).sort((a,b)=>(a.due||'').localeCompare(b.due||'')||(Number(a.created)||0)-(Number(b.created)||0));
+ let done=data.tasks.filter(t=>t.status==='done'&&t.completedAt&&new Date(t.completedAt).toDateString()===new Date().toDateString());
+ $('todaySummary').textContent=`${tasks.length} open task${tasks.length===1?'':'s'} due today or overdue · ${done.length} completed today`;
+ $('todayList').innerHTML=tasks.length?tasks.map(taskHTML).join(''):'<div class="empty">No open tasks due today. You are caught up.</div>';
+ wireTasks();
+}
+$('todayAdd').onclick=()=>openTask(null,isoDate(new Date()));
+$('focusMode').onclick=()=>{let panel=$('todayPanel'),active=panel.classList.toggle('focusMode');$('focusMode').textContent=active?'✕ Exit focus':'⛶ Focus mode'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('todayPanel').classList.contains('focusMode')){$('todayPanel').classList.remove('focusMode');$('focusMode').textContent='⛶ Focus mode'}});
+function isoDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function prettyDate(s){let d=new Date(s+'T12:00:00');return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+function renderCalendar(){
+ let y=month.getFullYear(),m=month.getMonth();$('monthLabel').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ let first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),today=isoDate(new Date());
+ let html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="weekday">${x}</div>`).join('');
+ for(let i=0;i<42;i++){
+  let d=new Date(start);d.setDate(start.getDate()+i);let ds=isoDate(d),items=data.tasks.filter(t=>t.due===ds);
+  html+=`<div class="day ${d.getMonth()!==m?'out':''} ${ds===today?'today':''}" data-day="${ds}"><div class="daynum">${d.getDate()}</div><div class="daytasks">${items.slice(0,3).map(t=>`<div class="calTask"><button class="calCheck ${t.status==='done'?'done':''}" data-calcheck="${t.id}" aria-label="${t.status==='done'?'Reopen':'Complete'} ${esc(t.name)}">${t.status==='done'?'✓':''}</button><button class="calTaskName ${t.status==='done'?'done':''}" data-caledit="${t.id}" title="${esc(t.name)}">${esc(t.name)}</button></div>`).join('')}${items.length>3?`<div class="daytask">+${items.length-3} more</div>`:''}</div></div>`
+ }
+ $('calendarGrid').innerHTML=html;
+ document.querySelectorAll('[data-day]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-caledit]'))return;openTask(null,el.dataset.day)});
+ document.querySelectorAll('[data-caledit]').forEach(el=>el.onclick=e=>{e.stopPropagation();openTask(data.tasks.find(t=>t.id===el.dataset.caledit))});
+  document.querySelectorAll('[data-calcheck]').forEach(el=>el.onclick=e=>{e.stopPropagation();completeTask(data.tasks.find(t=>t.id===el.dataset.calcheck))})
+}
+$('prevMonth').onclick=()=>{month.setMonth(month.getMonth()-1);renderCalendar()};
+$('nextMonth').onclick=()=>{month.setMonth(month.getMonth()+1);renderCalendar()};
+$('todayMonth').onclick=()=>{month=new Date();renderCalendar()};
+
+$('addCourse').onclick=()=>$('courseModal').classList.add('show');
+$('courseCancel').onclick=()=>$('courseModal').classList.remove('show');
+$('courseForm').onsubmit=e=>{
+ e.preventDefault();let name=$('courseName').value.trim();if(!name)return;
+ if(data.courses.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('That course already exists.');return}
+ data.courses.push({id:uid(),name,color:$('courseColor').value});save();$('courseModal').classList.remove('show');$('courseName').value='';renderCourses();toast('Course created')
+};
+function renderCourses(){
+ if(detailCourse){renderCourseDetail();return}
+ let el=$('courseList');el.classList.remove('hidden');$('courseDetail').classList.add('hidden');
+ el.innerHTML=data.courses.length?data.courses.map(c=>{
+  let ts=data.tasks.filter(t=>t.courseId===c.id),avg=average(ts);
+  return `<div class="courseCard" data-course="${c.id}" style="border-top:3px solid ${c.color}"><h3>${esc(c.name)}</h3><p>${ts.length} tasks · ${ts.filter(t=>t.status==='done').length} completed</p><div class="courseAvg">${fmtAvg(avg)}</div><p>Overall graded average · Click to view breakdown</p></div>`
+ }).join(''):'<div class="empty" style="grid-column:1/-1">No courses yet. Create one for MATH 152, CHEM 107, or another class.</div>';
+ document.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{detailCourse=b.dataset.course;renderCourseDetail()})
+}
+function renderCourseDetail(){
+ let c=course(detailCourse);if(!c){detailCourse=null;renderCourses();return}
+ let ts=data.tasks.filter(t=>t.courseId===c.id),types=['Homework','Quiz','Test','Lab'];
+ $('courseList').classList.add('hidden');$('courseDetail').classList.remove('hidden');
+ $('courseDetail').innerHTML=`
+ <button class="btn" id="courseBack">← All courses</button>
+ <div class="titleRow" style="margin-top:17px"><div><div class="eyebrow">COURSE GRADEBOOK</div><h1>${esc(c.name)}</h1><div class="subtitle">Average = total points earned divided by total points possible.</div></div><button class="primary" id="courseTask">＋ Add course task</button></div>
+ <div class="stats"><div class="stat"><small>Overall average</small><strong>${fmtAvg(average(ts))}</strong></div><div class="stat"><small>Completed assessments</small><strong>${ts.filter(t=>t.status==='done'&&t.type).length}</strong></div><div class="stat"><small>Grades pending</small><strong>${ts.filter(t=>t.pending).length}</strong></div></div>
+ <div class="gradeSections">${types.map(type=>{let list=ts.filter(t=>t.type===type);return `<div class="gradeBox"><small>${type.toUpperCase()} AVERAGE</small><strong>${fmtAvg(average(list))}</strong><div style="font-size:10px;color:var(--muted);margin-top:5px">${list.filter(t=>t.grade).length} graded · ${list.filter(t=>t.pending).length} pending</div></div>`}).join('')}</div>
+ <h3 style="font:600 15px 'Space Grotesk';margin:25px 0 5px">Course tasks & assessments</h3>
+ <div class="tasklist" style="margin-top:12px">${ts.length?ts.map(taskHTML).join(''):'<div class="empty">No tasks in this course yet.</div>'}</div>
+ <div style="margin-top:20px"><button class="btn" id="renameCourse">Rename course</button> <button class="btn" id="deleteCourse">Delete course</button></div>`;
+ $('courseBack').onclick=()=>{detailCourse=null;renderCourses()};
+ $('courseTask').onclick=()=>openTask(null,'',c.id);
+ $('renameCourse').onclick=()=>{let n=prompt('New course name',c.name);if(n?.trim()){c.name=n.trim();save();renderCourseDetail()}};
+ $('deleteCourse').onclick=()=>{if(confirm(`Delete ${c.name}? Tasks will remain but become uncategorized.`)){data.courses=data.courses.filter(x=>x.id!==c.id);data.tasks.forEach(t=>{if(t.courseId===c.id)t.courseId=''});detailCourse=null;save();renderCourses()}};
+ wireTasks()
+}
+
+let timerTotal=1500,remaining=1500,running=false,endAt=0,interval=null,soundOn=true,audioCtx=null;
+function timerDraw(){let pct=timerTotal?100*(1-remaining/timerTotal):0;$('clock').textContent=`${String(Math.floor(remaining/60)).padStart(2,'0')}:${String(remaining%60).padStart(2,'0')}`;$('orb').style.setProperty('--progress',pct+'%');$('orb').classList.toggle('active',running)}
+function readTimer(){return Math.max(0,(Number($('minutes').value)||0)*60+(Number($('seconds').value)||0))}
+function stopTimer(){running=false;clearInterval(interval);$('timerToggle').textContent='Start focus';$('orb').classList.remove('active')}
+function playAlarm(){
+ if(!soundOn)return;
+ try{
+  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  let start=audioCtx.currentTime;
+  [0,.32,.64,1.05,1.37].forEach((delay,i)=>{
+   let osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+   osc.type='sine';osc.frequency.value=[880,1046,880,1046,1318][i];
+   gain.gain.setValueAtTime(.0001,start+delay);
+   gain.gain.exponentialRampToValueAtTime(.22,start+delay+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+delay+.24);
+   osc.connect(gain);gain.connect(audioCtx.destination);
+   osc.start(start+delay);osc.stop(start+delay+.26)
+  })
+ }catch(e){toast('Timer finished. Audio is unavailable in this browser.')}
+}
+function tick(){
+ remaining=Math.max(0,Math.ceil((endAt-Date.now())/1000));timerDraw();
+ if(remaining===0){
+  stopTimer();$('timerMessage').textContent='Session complete. Take a short break.';
+  playAlarm();toast('Focus session complete!');
+  data.xp=(Number(data.xp)||0)+15;save();renderXP();
+  try{if('Notification'in window&&Notification.permission==='granted')new Notification('Orbit',{body:'Your focus session is complete.'})}catch(e){}
+ }
+}
+$('timerToggle').onclick=()=>{
+ if(running){remaining=Math.max(0,Math.ceil((endAt-Date.now())/1000));stopTimer();$('timerMessage').textContent='Paused.'}
+ else{
+  if(remaining<=0){remaining=readTimer();timerTotal=remaining}
+  if(!remaining)return;
+  running=true;endAt=Date.now()+remaining*1000;$('timerToggle').textContent='Pause';$('timerMessage').textContent='You are in your focus window.';
+  interval=setInterval(tick,200);
+  try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+ }
+ timerDraw()
+};
+$('timerReset').onclick=()=>{stopTimer();remaining=readTimer();timerTotal=remaining;timerDraw();$('timerMessage').textContent='Ready when you are.'};
+$('minutes').onchange=$('seconds').onchange=()=>{if(!running){remaining=readTimer();timerTotal=remaining;timerDraw()}};
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{stopTimer();$('minutes').value=b.dataset.min;$('seconds').value=0;remaining=timerTotal=Number(b.dataset.min)*60;timerDraw()});
+$('soundToggle').onclick=()=>{soundOn=!soundOn;$('soundToggle').textContent='Sound: '+(soundOn?'On':'Off');if(soundOn){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume()}catch(e){}}};
+
+$('export').onclick=()=>{
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='orbit-planner-backup.json';a.click();URL.revokeObjectURL(a.href)
+};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;
+ try{
+  let d=JSON.parse(await f.text());
+  if(!Array.isArray(d.tasks)||!Array.isArray(d.courses))throw Error();
+  if(confirm('Replace your current Orbit data with this backup?')){data={...defaults,...d};data.tasks.forEach(t=>{if(t.status==='done'&&!t.completedAt)t.completedAt=Date.now()});cleanupExpired();save();renderAll();toast('Backup restored')}
+ }catch(e){alert('Invalid Orbit backup file.')}
+ e.target.value=''
+};
+function renderAll(){cleanupExpired();renderXP();renderDump();renderToday();renderCalendar();renderCourses()}
+renderAll();timerDraw();setInterval(()=>{let n=data.tasks.length;cleanupExpired();if(data.tasks.length!==n)renderAll()},60*60*1000);
+</script>
+</body>
+</html>
